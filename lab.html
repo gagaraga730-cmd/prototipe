@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Lab Osmosis dan Plasmolisis — Sel Tumbuhan</title>
+<style>
+:root{
+  --ink:#1e2e28; --mut:#5c7069;
+  --paper:#fdfbf5; --paper-2:#f7f0dc;
+  --cream:#f2ecd9; --cream-d:#e6dcc0;
+  --line:#e0d5b8; --line-d:#c9b896;
+  --pri:#1f6b4f; --pri-lt:#dfeee5; --pri-dk:#0f3d2e;
+  --gold:#c8992e; --gold-lt:#f5e7b8;
+  --acc:#b8467a; --acc-lt:#fbeaf2;
+  --blue:#1b6fb5; --blue-lt:#dcebfa;
+  --bad:#c24a35; --ok:#2c8c5f;
+  --shadow:0 4px 18px rgba(15,61,46,.08);
+  --shadow-lg:0 10px 32px rgba(15,61,46,.14);
+  --shadow-btn:0 4px 0 var(--pri-dk), 0 6px 16px rgba(31,107,79,.25);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font:16px/1.6 "Segoe UI",Roboto,system-ui,sans-serif;
+  color:var(--ink);
+  background:#f2ecd9;
+  background-image:
+    radial-gradient(circle at 12% 8%, #e8ddc2 0%, transparent 40%),
+    radial-gradient(circle at 88% 92%, #dbe9dc 0%, transparent 42%),
+    radial-gradient(circle, rgba(31,107,79,.035) 1px, transparent 1px);
+  background-size:auto, auto, 26px 26px;
+  background-attachment:fixed;
+}
+
+/* ===== HEADER ===== */
+header{
+  background:linear-gradient(135deg, var(--pri-dk) 0%, var(--pri) 55%, #2d8a68 100%);
+  color:#fff; padding:14px 20px;
+  display:flex; justify-content:space-between; align-items:center;
+  gap:14px; flex-wrap:wrap;
+  box-shadow:0 4px 20px rgba(0,0,0,.18);
+  position:sticky; top:0; z-index:10;
+  border-bottom:3px solid var(--gold);
+}
+header::before{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size:22px 22px; opacity:.7;
+}
+.logo{display:flex; gap:12px; align-items:center; position:relative; z-index:1}
+.lg-ico{
+  width:40px; height:40px;
+  background:linear-gradient(135deg,#fff 0%,#eaf5ee 100%);
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px;
+  box-shadow:0 2px 0 rgba(0,0,0,.15), 0 4px 12px rgba(0,0,0,.2);
+}
+.logo b{font-size:1rem; line-height:1.25; letter-spacing:.15px}
+.logo small{font-size:.72rem; opacity:.85; font-weight:400; display:block; margin-top:1px}
+
+.steps{display:flex; gap:6px; align-items:center; position:relative; z-index:1}
+.steps i{
+  width:8px; height:8px; border-radius:50%;
+  background:rgba(255,255,255,.28);
+  transition:all .4s cubic-bezier(.4,1.4,.5,1);
+  display:block;
+}
+.steps i.on{width:24px; border-radius:5px; background:#fff; box-shadow:0 0 12px rgba(255,255,255,.7)}
+.steps i.on:last-of-type{animation:pulseStep 1.6s ease-in-out infinite}
+@keyframes pulseStep{
+  0%,100%{box-shadow:0 0 10px rgba(255,255,255,.6)}
+  50%{box-shadow:0 0 18px rgba(255,255,255,1), 0 0 26px rgba(255,255,255,.5)}
+}
+
+/* ===== MAIN / CARDS ===== */
+main{max-width:900px; margin:0 auto; padding:22px 16px 48px}
+.scr{display:none; animation:fade .4s ease}
+.scr.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+h1{
+  font-family:Georgia,"Times New Roman",serif; font-size:1.55rem;
+  margin:.1em 0 .5em; line-height:1.3; color:var(--pri-dk);
+}
+h2{
+  font-family:Georgia,"Times New Roman",serif; font-size:1.26rem;
+  margin:.1em 0 .7em; color:var(--pri-dk); line-height:1.3;
+}
+h2[data-ico]{display:flex; align-items:center; gap:12px}
+h2[data-ico]::before{
+  content:attr(data-ico); flex-shrink:0;
+  width:38px; height:38px;
+  background:linear-gradient(135deg, #eaf6ee 0%, #c9e6d5 100%);
+  border-radius:11px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:19px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 2px 0 #a9cfb9, 0 4px 10px rgba(31,107,79,.14);
+}
+h3{font-size:1rem; margin:.6em 0 .4em; color:var(--pri-dk); display:flex; align-items:center; gap:8px}
+p{margin:.5em 0}
+
+.card{
+  position:relative; overflow:hidden;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(200,153,46,.04) 0%, transparent 55%),
+    radial-gradient(circle at 82% 88%, rgba(31,107,79,.035) 0%, transparent 55%),
+    linear-gradient(180deg, #fffdf8 0%, #fcf6e8 100%);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, var(--shadow);
+}
+.card::before{
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background:linear-gradient(90deg, var(--pri) 0%, var(--gold) 50%, var(--acc) 100%);
+}
+
+.hero-row{display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:14px}
+.hero-row img{max-width:190px; height:auto; border-radius:14px; background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.hero-row .txt{flex:1; min-width:220px}
+
+.ref{
+  display:flex; align-items:center; gap:12px; margin-top:14px;
+  padding:14px 16px;
+  background:linear-gradient(135deg, #e9f6ee 0%, #d8eee1 100%);
+  border-radius:12px;
+  font-size:.88rem; color:var(--pri-dk);
+  border-left:4px solid var(--pri);
+  position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.ref::after{
+  content:'REFERENSI';
+  position:absolute; top:-8px; right:14px;
+  background:var(--pri); color:#fff;
+  font-size:.6rem; font-weight:800; letter-spacing:1.2px;
+  padding:3px 8px; border-radius:5px;
+  box-shadow:0 2px 4px rgba(0,0,0,.15);
+}
+.ref img{
+  max-width:86px; max-height:70px; object-fit:contain;
+  border-radius:8px; border:3px solid #fff; background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+
+.deco{position:absolute; right:16px; bottom:16px; max-width:64px; opacity:.8; pointer-events:none}
+.pos-rel{position:relative}
+
+/* ===== SPECIMEN PICKER ===== */
+.spec-picker{
+  display:grid; grid-template-columns:1fr 1fr; gap:14px;
+  margin:8px 0 14px;
+}
+@media(max-width:480px){ .spec-picker{grid-template-columns:1fr} }
+
+button.spec-card{
+  display:block; width:100%;
+  padding:26px 16px;
+  min-height:auto;
+  background:linear-gradient(180deg, #fffdf8 0%, #f5ecd4 100%);
+  color:var(--ink);
+  border:3px solid var(--line);
+  border-radius:18px;
+  box-shadow:0 4px 0 #e0d5b8, 0 6px 16px rgba(0,0,0,.05);
+  text-align:center;
+  cursor:pointer;
+  position:relative;
+  transition:all .25s ease;
+}
+button.spec-card::before{display:none}
+button.spec-card:hover:not(:disabled){
+  transform:translateY(-3px);
+  background:linear-gradient(180deg,#fffef9,#f7edd0);
+  box-shadow:0 6px 0 #e0d5b8, 0 10px 22px rgba(0,0,0,.1);
+}
+button.spec-card.sel{
+  border-color:var(--pri);
+  background:linear-gradient(180deg,#f0faf4,#dff0e5);
+  box-shadow:0 0 0 4px var(--pri-lt), 0 4px 0 var(--pri-dk), 0 8px 20px rgba(31,107,79,.25);
+}
+button.spec-card.sel::after{
+  content:'✓';
+  position:absolute; top:10px; right:10px;
+  width:28px; height:28px; border-radius:50%;
+  background:var(--pri); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.85rem;
+  box-shadow:0 2px 8px rgba(31,107,79,.35);
+  animation:pop .35s cubic-bezier(.4,1.6,.6,1);
+}
+.spec-ico{
+  display:block; font-size:3.2rem; line-height:1;
+  margin-bottom:8px;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.12));
+}
+.spec-name{
+  display:block;
+  font-family:Georgia,serif;
+  font-size:1.15rem; font-weight:800;
+  color:var(--pri-dk);
+  margin-bottom:4px;
+}
+.spec-desc{
+  display:block; font-size:.78rem; color:var(--mut);
+  font-weight:500; line-height:1.4;
+}
+#spec-hint{
+  text-align:center; color:var(--mut); font-size:.88rem;
+  margin-top:4px; transition:color .2s;
+}
+#spec-hint.ok{color:var(--ok); font-weight:600}
+
+#orient{animation:fade .35s ease}
+
+/* ===== BUTTONS ===== */
+button{
+  font:inherit; cursor:pointer; border:none; color:#fff;
+  position:relative; overflow:hidden;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:12px; padding:12px 20px; min-height:48px;
+  font-weight:700; letter-spacing:.2px;
+  background:linear-gradient(135deg, var(--pri) 0%, #2d8a68 100%);
+  box-shadow:var(--shadow-btn);
+  transition:transform .12s ease, box-shadow .15s ease, background .25s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+button::before{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(120deg, transparent 30%, rgba(255,255,255,.42) 50%, transparent 70%);
+  transform:translateX(-120%); transition:transform .65s ease;
+}
+button:hover:not(:disabled):not(.off){
+  transform:translateY(-2px);
+  background:linear-gradient(135deg,#2d8a68 0%,var(--pri) 100%);
+  box-shadow:0 6px 0 var(--pri-dk), 0 10px 22px rgba(31,107,79,.3);
+}
+button:hover:not(:disabled):not(.off)::before{transform:translateX(120%)}
+button:active:not(:disabled):not(.off){
+  transform:translateY(2px);
+  box-shadow:0 2px 0 var(--pri-dk), 0 3px 8px rgba(31,107,79,.2);
+}
+button .bi{font-size:1.05em; line-height:1}
+
+button.sec{
+  background:linear-gradient(180deg,#fffdf8,#f7eedb);
+  color:var(--pri-dk);
+  border:2px solid var(--pri-lt);
+  box-shadow:0 4px 0 #c4d8cb, 0 6px 14px rgba(31,107,79,.1);
+}
+button.sec:hover:not(:disabled):not(.off){
+  background:linear-gradient(180deg,#f5fcf8,#e6f2ec);
+  box-shadow:0 6px 0 #b3cec1, 0 10px 20px rgba(31,107,79,.18);
+}
+button.sec:active:not(:disabled):not(.off){
+  box-shadow:0 2px 0 #b3cec1, 0 2px 6px rgba(31,107,79,.12);
+}
+
+button:disabled,button.off{
+  opacity:.45; cursor:not-allowed;
+  box-shadow:none; transform:none; filter:grayscale(.4);
+}
+button:focus-visible{outline:3px solid var(--gold); outline-offset:3px; box-shadow:0 0 0 6px rgba(200,153,46,.22)}
+
+/* ripple */
+.ripple{
+  position:absolute; width:12px; height:12px; border-radius:50%;
+  background:rgba(255,255,255,.55); pointer-events:none;
+  transform:translate(-50%,-50%) scale(0); animation:rip .6s ease-out forwards;
+  mix-blend-mode:screen;
+}
+.sec .ripple{background:rgba(31,107,79,.25); mix-blend-mode:multiply}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(22); opacity:0}}
+
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.msg{min-height:1.6em; font-weight:600; color:var(--bad); font-size:.95rem; transition:color .2s}
+.msg.ok{color:var(--ok)}
+
+/* ===== S2 LAB BENCH ===== */
+.lab-bench{
+  position:relative; overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg, rgba(120,80,30,.035) 0px, rgba(120,80,30,.035) 1px, transparent 1px, transparent 7px),
+    linear-gradient(180deg, #f5e6c8 0%, #e8d4ac 100%);
+  border:2px solid var(--line-d);
+  border-radius:18px;
+  padding:18px; margin-bottom:16px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5), inset 0 -4px 0 rgba(120,80,30,.08), 0 6px 16px rgba(120,80,30,.15);
+}
+.lab-bench::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    radial-gradient(circle, rgba(31,107,79,.06) 1.5px, transparent 1.5px),
+    radial-gradient(circle, rgba(184,70,122,.05) 1.5px, transparent 1.5px);
+  background-size:44px 44px, 62px 62px;
+  background-position:0 0, 22px 22px;
+  opacity:.5;
+  animation:driftBG 30s linear infinite;
+}
+@keyframes driftBG{to{background-position:44px 44px, 84px 84px}}
+.bench-section{margin-bottom:14px; position:relative; z-index:1}
+.bench-section:last-child{margin-bottom:0}
+
+.tools{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px}
+.tool{
+  touch-action:none; user-select:none;
+  border:2px dashed var(--pri);
+  background:linear-gradient(180deg,#f5fcf8,#d5ebe0);
+  border-radius:12px; padding:12px 16px; cursor:grab;
+  font-weight:700; color:var(--pri-dk);
+  transition:all .2s;
+  display:inline-flex; align-items:center; gap:8px;
+  box-shadow:0 3px 0 rgba(31,107,79,.15), 0 2px 6px rgba(31,107,79,.08);
+}
+.tool:hover{border-style:solid; transform:translateY(-2px); box-shadow:0 5px 0 rgba(31,107,79,.2), 0 8px 16px rgba(31,107,79,.15)}
+.tool:active{cursor:grabbing; transform:scale(.97)}
+.tool .ico{font-size:1.15em}
+.tool.done{opacity:.3; border-style:solid; cursor:default; filter:grayscale(.6); transform:none !important; box-shadow:none}
+.ghost{position:fixed; pointer-events:none; z-index:999; opacity:.9; box-shadow:var(--shadow-lg); transform:rotate(-3deg) scale(1.05)}
+
+#zone{
+  min-height:130px;
+  border:2px dashed var(--line-d);
+  border-radius:14px;
+  padding:14px;
+  display:flex; gap:10px; flex-wrap:wrap; align-content:flex-start;
+  background:
+    radial-gradient(circle, rgba(31,107,79,.045) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #fdfaf1 0%, #f4ecd8 100%);
+  transition:all .25s ease;
+  position:relative; z-index:1;
+  box-shadow:inset 0 2px 8px rgba(120,80,30,.08);
+}
+#zone:hover{border-color:var(--pri); border-style:solid}
+.chip{
+  background:linear-gradient(135deg,#fff,#eaf6ee);
+  border:2px solid var(--ok);
+  border-radius:10px;
+  padding:9px 14px; font-weight:700; color:var(--pri-dk);
+  animation:pop .35s cubic-bezier(.4,1.6,.6,1);
+  box-shadow:0 2px 6px rgba(44,140,95,.18);
+  display:inline-flex; align-items:center; gap:6px;
+}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+.bottles-visual{display:flex; gap:10px; flex-wrap:wrap}
+.mini-bot{
+  position:relative; padding:18px 10px 8px;
+  background:linear-gradient(180deg,#f5fbff,#c7e6fc);
+  border:2px solid #64b5f6;
+  border-radius:6px 6px 14px 14px;
+  font-size:.78rem; font-weight:700; color:#0d47a1;
+  text-align:center; min-width:62px;
+  box-shadow:inset -4px 0 8px rgba(0,0,0,.06), inset 2px 0 4px rgba(255,255,255,.5), 0 3px 0 #b3d9f5, 0 4px 10px rgba(25,118,210,.12);
+  transition:transform .2s;
+}
+.mini-bot:hover{transform:translateY(-3px)}
+.mini-bot::before{
+  content:''; position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+  width:20px; height:8px; background:#1976d2; border-radius:2px;
+}
+.mini-bot small{display:block; font-size:.65rem; font-weight:400; color:#1565c0; margin-top:2px}
+
+/* ===== S3 SLIDE ===== */
+.slide-area{
+  position:relative; max-width:340px; margin:10px auto 14px;
+  background:linear-gradient(135deg, #e8f6ff 0%, #d0ebff 100%);
+  border:2px solid #90caf9;
+  border-radius:14px;
+  padding:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.05), 0 6px 16px rgba(33,150,243,.16);
+  overflow:hidden;
+}
+.slide-area::before{
+  content:''; position:absolute; top:-40%; left:-15%; right:-15%; height:70%;
+  background:linear-gradient(180deg, rgba(255,255,255,.65), transparent);
+  border-radius:50%;
+  pointer-events:none;
+}
+.slide-area svg{width:100%; height:auto; display:block; position:relative}
+.droplet{
+  position:absolute; top:14px; left:50%;
+  width:16px; height:20px;
+  background:radial-gradient(circle at 30% 30%, #80d8ff, #0288d1);
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  transform:translateX(-50%); opacity:0; pointer-events:none;
+  box-shadow:0 0 12px rgba(79,195,247,.7), inset 1px 2px 3px rgba(255,255,255,.6);
+}
+.droplet.show{animation:drip 1.2s ease-in forwards}
+@keyframes drip{
+  0%{top:14px; opacity:1; transform:translateX(-50%) scale(.8)}
+  60%{top:52%; opacity:1; transform:translateX(-50%) scale(1)}
+  80%{top:60%; opacity:1; transform:translateX(-50%) scale(1.2,.55)}
+  100%{top:60%; opacity:0; transform:translateX(-50%) scale(1.5,.4)}
+}
+
+.bottles{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0}
+.bot{
+  position:relative; min-width:92px; text-align:center;
+  padding:36px 10px 12px;
+  border-radius:8px 8px 16px 16px;
+  background:linear-gradient(180deg,#f5fbff 0%,#e1f3fc 100%);
+  color:var(--ink); border:2px solid #90caf9; font-weight:700;
+  box-shadow:inset -3px 0 8px rgba(0,0,0,.05), 0 3px 0 #b3d9f5, 0 4px 10px rgba(33,150,243,.1);
+  transition:all .22s ease;
+}
+.bot::before{
+  content:''; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+  width:26px; height:12px; background:#1976d2; border-radius:3px;
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.2);
+}
+.bot::after{
+  content:''; position:absolute; left:6px; right:6px; bottom:6px;
+  height:var(--lvl,40%); border-radius:0 0 12px 12px;
+  background:linear-gradient(180deg, rgba(41,182,246,.55), rgba(2,119,189,.85));
+  transition:height .35s ease; pointer-events:none; opacity:.75;
+}
+.bot[data-c="0"]{--lvl:30%}
+.bot[data-c="0.2"]{--lvl:45%}
+.bot[data-c="0.4"]{--lvl:60%}
+.bot[data-c="0.6"]{--lvl:75%}
+.bot[data-c="0.8"]{--lvl:88%}
+.bot:hover:not(:disabled){
+  transform:translateY(-3px); border-color:#1976d2;
+  box-shadow:inset -3px 0 8px rgba(0,0,0,.05), 0 5px 0 #1976d2, 0 10px 16px rgba(25,118,210,.2);
+}
+.bot.sel{
+  border-color:var(--acc); color:var(--acc); font-weight:800;
+  box-shadow:0 0 0 4px rgba(184,70,122,.2), 0 4px 0 var(--acc), 0 10px 18px rgba(184,70,122,.25);
+  transform:translateY(-2px); animation:botPop .4s ease;
+}
+@keyframes botPop{0%{transform:translateY(-2px) scale(1)}50%{transform:translateY(-2px) scale(1.05)}100%{transform:translateY(-2px) scale(1)}}
+.bot.sel::before{background:var(--acc)}
+.bot small{display:block; color:var(--mut); font-weight:400; font-size:.78rem; margin-top:2px; position:relative; z-index:1}
+.bot.sel small{color:var(--acc)}
+
+.bar{
+  height:14px; background:#e3ebe6; border-radius:7px; overflow:hidden;
+  margin:14px 0; box-shadow:inset 0 2px 4px rgba(0,0,0,.06); position:relative;
+}
+.bar div{
+  height:100%; width:0;
+  background:linear-gradient(90deg,var(--pri),#3da87a,var(--pri));
+  background-size:200% 100%; animation:shimmer 1.6s linear infinite;
+  border-radius:7px; transition:width .1s;
+  box-shadow:0 0 8px rgba(61,168,122,.5);
+}
+@keyframes shimmer{to{background-position:200% 0}}
+
+/* ===== S4 MICROSCOPE ===== */
+.micro{display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start}
+.micro > .mwrap{flex:1; min-width:260px; text-align:center}
+.micro svg{
+  width:100%; max-width:400px; height:auto;
+  background:#111; border-radius:50%;
+  box-shadow:0 0 0 8px #2b2b2b, 0 0 0 10px #555, 0 0 0 12px var(--gold), var(--shadow-lg);
+  animation:lensGlow 3s ease-in-out infinite;
+}
+@keyframes lensGlow{
+  0%,100%{box-shadow:0 0 0 8px #2b2b2b, 0 0 0 10px #555, 0 0 0 12px var(--gold), 0 6px 22px rgba(31,107,79,.14)}
+  50%{box-shadow:0 0 0 8px #2b2b2b, 0 0 0 10px #555, 0 0 0 12px var(--gold), 0 6px 32px rgba(200,153,46,.35)}
+}
+
+.micro-legend{
+  display:flex; justify-content:center; flex-wrap:wrap;
+  gap:8px; margin-top:18px; font-size:.83rem;
+}
+.lg{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 12px;
+  background:linear-gradient(135deg,#fffdf8,#f4ecd8);
+  border:1px solid var(--line);
+  border-radius:20px;
+  color:var(--ink); font-weight:600;
+  box-shadow:0 2px 0 rgba(0,0,0,.03), 0 2px 6px rgba(0,0,0,.05);
+}
+.lg i{
+  width:12px; height:12px; border-radius:50%;
+  box-shadow:0 0 0 2px #fff, 0 0 0 3px currentColor;
+  flex-shrink:0;
+}
+.sw-dinding{background:#2e7d32; color:#2e7d32}
+.sw-membran{background:#c2185b; color:#c2185b}
+.sw-vakuola{background:#a2479c; color:#a2479c}
+.micro-legend.potato .sw-dinding{background:#8d6e3a; color:#8d6e3a}
+.micro-legend.potato .sw-membran{background:#a06b2a; color:#a06b2a}
+.micro-legend.potato .sw-vakuola{background:#c9a96b; color:#c9a96b}
+
+.info{flex:1; min-width:230px}
+.info p{margin:.4em 0}
+.tag{
+  display:inline-block; border-radius:8px; padding:4px 12px;
+  font-weight:700; color:#fff; font-size:.92rem;
+  box-shadow:0 2px 0 rgba(0,0,0,.15), 0 3px 8px rgba(0,0,0,.12);
+  animation:tagIn .4s ease;
+}
+@keyframes tagIn{from{transform:scale(.7); opacity:0}to{transform:scale(1); opacity:1}}
+.tag.turgid{background:linear-gradient(135deg,#1b6fb5,#2980d6)}
+.tag.normal{background:linear-gradient(135deg,#2c8c5f,#3da87a)}
+.tag.plasmolisis{background:linear-gradient(135deg,#b3402a,#c24a35)}
+
+.arrow-ind{
+  display:inline-block; padding:3px 12px; border-radius:8px;
+  font-weight:700; font-size:.9rem;
+  background:var(--pri-lt); color:var(--pri-dk);
+  box-shadow:0 2px 4px rgba(0,0,0,.06);
+}
+.arrow-ind.in{background:linear-gradient(135deg,#e3f2fd,#c9e6fb); color:#0d47a1}
+.arrow-ind.out{background:linear-gradient(135deg,#fbe9e7,#f8d6d1); color:#b3402a}
+.arrow-ind.none{background:#f0f0f0; color:#555}
+
+/* ===== TABLE ===== */
+table{border-collapse:collapse; width:100%; font-size:.92rem; border-radius:10px; overflow:hidden}
+th,td{border:1px solid var(--line); padding:10px 12px; text-align:left}
+th{background:linear-gradient(135deg, var(--pri) 0%, var(--pri-dk) 100%); color:#fff; font-weight:700; letter-spacing:.3px}
+tbody tr:nth-child(even){background:#faf6e8}
+tbody tr:hover{background:var(--pri-lt); transition:background .2s}
+.tw{overflow-x:auto; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.05)}
+
+/* ===== QUESTIONS ===== */
+.q{border-top:2px dashed var(--line); padding-top:16px; margin-top:16px}
+.q:first-of-type{border-top:none; padding-top:0; margin-top:0}
+
+.opt{
+  display:block; width:100%; text-align:left;
+  margin:9px 0;
+  background:linear-gradient(180deg,#fffdf8,#faf5e8);
+  color:var(--ink);
+  border:2px solid var(--line);
+  border-left:5px solid var(--line);
+  font-weight:500; letter-spacing:0;
+  box-shadow:0 2px 0 #ece4d0;
+  border-radius:12px;
+  padding:13px 18px;
+  min-height:auto;
+  transition:all .2s ease;
+}
+.opt::before{display:none}
+.opt:hover:not(:disabled){
+  background:linear-gradient(180deg,#f5fcf8,#e6f2ec);
+  border-color:var(--pri); border-left-color:var(--pri);
+  transform:translateX(4px);
+  box-shadow:0 2px 0 var(--pri), 0 6px 14px rgba(31,107,79,.15);
+}
+.opt.good{
+  border-color:var(--ok); border-left-color:var(--ok);
+  background:linear-gradient(135deg,#eafaf1,#d9ede2);
+  color:var(--pri-dk); font-weight:700;
+  box-shadow:0 2px 0 var(--ok), 0 6px 14px rgba(44,140,95,.2);
+  animation:correctPulse .5s ease;
+}
+@keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+.opt.bad{
+  border-color:var(--bad); border-left-color:var(--bad);
+  background:linear-gradient(135deg,#fdf1ee,#fbece8);
+  color:var(--bad);
+  box-shadow:0 2px 0 var(--bad);
+  animation:shake .4s ease;
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+.fb{
+  font-size:.95rem; margin:8px 0; padding:10px 14px;
+  border-radius:10px;
+  background:#f8f4e6;
+  border-left:3px solid var(--line);
+}
+.fb:not(:empty){animation:fade .3s ease}
+small.s{color:var(--mut); font-size:.85rem}
+
+/* ===== S6 SUMMARY ===== */
+#sum{
+  background:linear-gradient(135deg,#fff9e6,#fef3c7);
+  border:2px dashed var(--gold);
+  border-radius:12px;
+  padding:14px 18px;
+  font-weight:500;
+  position:relative;
+  box-shadow:0 2px 8px rgba(200,153,46,.15);
+}
+#sum::before{
+  content:'★ HASIL';
+  position:absolute; top:-10px; left:16px;
+  background:var(--gold); color:#fff;
+  font-size:.6rem; font-weight:800; letter-spacing:1.2px;
+  padding:3px 9px; border-radius:5px;
+  box-shadow:0 2px 4px rgba(0,0,0,.15);
+}
+
+footer{text-align:center; padding:22px; color:var(--mut); font-size:.82rem; border-top:1px dashed var(--line); margin-top:20px}
+
+/* confetti & burst */
+.confetti-wrap{position:fixed; inset:0; pointer-events:none; z-index:9999; overflow:hidden}
+.confetti-wrap i{
+  position:absolute; top:-12px; width:9px; height:14px; border-radius:2px;
+  animation:fall 2.6s linear forwards;
+}
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0); opacity:1}
+  100%{transform:translateY(105vh) rotate(720deg); opacity:.3}
+}
+.burst{position:fixed; pointer-events:none; z-index:9999; width:0; height:0}
+.burst i{
+  position:absolute; width:8px; height:8px; border-radius:50%;
+  animation:burst .8s ease-out forwards;
+}
+@keyframes burst{
+  0%{transform:translate(0,0) scale(1); opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(0); opacity:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important; animation:none!important}
+}
+@media(max-width:560px){
+  button{padding:11px 15px; font-size:.94rem}
+  .bot{min-width:78px}
+  .card{padding:18px; border-radius:16px}
+  h2[data-ico]::before{width:34px; height:34px; font-size:17px}
+  .lg-ico{width:36px; height:36px; font-size:18px}
+  .spec-ico{font-size:2.6rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="lg-ico">🔬</span>
+    <b>Virtual Lab Osmosis &amp; Plasmolisis
+      <small id="hdr-sub">Pilih spesimen untuk memulai</small>
+    </b>
+  </div>
+  <div class="steps" id="steps"></div>
+</header>
+
+<main>
+
+<!-- ================= S1 : PICKER + ORIENTASI ================= -->
+<section class="scr on" id="s1">
+ <div class="card">
+  <h2 data-ico="🧬">Pilih Spesimen</h2>
+  <p>Pilih spesimen tumbuhan yang akan kamu amati dalam praktikum osmosis dan plasmolisis ini. Setiap spesimen punya ciri sel yang berbeda di bawah mikroskop.</p>
+  <div class="spec-picker">
+    <button class="spec-card" data-spec="onion" type="button">
+      <span class="spec-ico">🧅</span>
+      <span class="spec-name">Bawang Merah</span>
+      <span class="spec-desc">Sel epidermis · vakuola ungu (antosianin)</span>
+    </button>
+    <button class="spec-card" data-spec="potato" type="button">
+      <span class="spec-ico">🥔</span>
+      <span class="spec-name">Kentang</span>
+      <span class="spec-desc">Sel parenkim umbi · butir amilum (pati)</span>
+    </button>
+  </div>
+  <p id="spec-hint">Pilih salah satu untuk melanjutkan.</p>
+ </div>
+
+ <div id="orient" style="display:none">
+   <div class="card">
+    <div class="hero-row">
+      <img data-img="plantCell" alt="Ilustrasi sel tumbuhan">
+      <div class="txt">
+        <h1 id="orient-title">…</h1>
+        <p><b>Pertanyaan penyelidikan:</b> <span id="orient-q"></span></p>
+      </div>
+    </div>
+    <h2>Tujuan Pembelajaran</h2>
+    <p>Setelah praktikum, siswa mampu:</p>
+    <ol>
+      <li>membedakan kondisi larutan hipotonik, isotonik, dan hipertonik terhadap sel;</li>
+      <li>menjelaskan arah pergerakan air saat osmosis;</li>
+      <li>menjelaskan terjadinya plasmolisis dan deplasmolisis;</li>
+      <li>menyimpulkan hubungan konsentrasi larutan dengan kondisi sel berdasarkan data pengamatan.</li>
+    </ol>
+    <h2>Petunjuk Singkat</h2>
+    <p>Siapkan alat, pilih larutan dan waktu perendaman, amati sel di mikroskop, catat data pada minimal <b>3 larutan berbeda</b>, lalu jawab 3 pertanyaan analisis. Fokus mikroskop dan penyiapan irisan dibuat otomatis.</p>
+    <div class="ref">
+      <img id="ref-img" alt="Foto sel epidermis">
+      <div id="ref-txt"></div>
+    </div>
+    <button id="go" style="margin-top:16px"><span class="bi">▶</span> Mulai</button>
+   </div>
+ </div>
+</section>
+
+<!-- ================= S2 ================= -->
+<section class="scr" id="s2">
+ <div class="card">
+  <h2 data-ico="🧪">Persiapan — Meja Laboratorium</h2>
+  <p>Susun alat dan preparat ke <b>area kerja</b> sesuai urutan: <b>kaca objek → preparat → kaca penutup → pipet</b>. Jika urutan salah, akan muncul petunjuk.</p>
+
+  <div class="lab-bench">
+    <div class="bench-section">
+      <h3>🔬 Alat &amp; Preparat</h3>
+      <div class="tools" id="tools"></div>
+    </div>
+    <div class="bench-section">
+      <h3>🧪 5 Botol Larutan Sukrosa</h3>
+      <div class="bottles-visual">
+        <div class="mini-bot">0 M<small>akuades</small></div>
+        <div class="mini-bot">0,2 M<small>hipotonik</small></div>
+        <div class="mini-bot">0,4 M<small>isotonik</small></div>
+        <div class="mini-bot">0,6 M<small>hipertonik</small></div>
+        <div class="mini-bot">0,8 M<small>hipertonik</small></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>🎯 Area Kerja</h3>
+  <div id="zone" aria-label="Area kerja"></div>
+  <p class="msg" id="m2"></p>
+  <button id="n2" class="off">Lanjut <span class="bi">→</span></button>
+ </div>
+</section>
+
+<!-- ================= S3 ================= -->
+<section class="scr" id="s3">
+ <div class="card">
+  <h2 data-ico="💧">Prosedur Perendaman</h2>
+  <p><b>1.</b> Pilih satu larutan:</p>
+  <div class="bottles" id="bots"></div>
+
+  <p style="margin-top:14px"><b>2.</b> Teteskan larutan ke preparat:</p>
+  <div class="slide-area" aria-hidden="true">
+    <svg viewBox="0 0 240 130" role="img" aria-label="Preparat di kaca objek">
+      <rect x="20" y="94" width="200" height="14" rx="3" fill="#e0f2f1" stroke="#7da19b"/>
+      <rect x="48" y="84" width="144" height="10" rx="3" fill="#f7dae5" stroke="#c2185b" stroke-width="2"/>
+      <rect x="44" y="80" width="152" height="4" rx="2" fill="#e3f2fd" stroke="#64b5f6"/>
+    </svg>
+    <div class="droplet" id="dropAnim"></div>
+  </div>
+  <div class="row">
+    <button id="pip"><span class="bi">💧</span> Teteskan dengan pipet</button>
+    <span id="dropst" style="color:var(--pri-dk); font-weight:600"></span>
+  </div>
+
+  <p style="margin-top:16px"><b>3.</b> Atur waktu perendaman: <b id="tv">3</b> menit</p>
+  <input type="range" id="tm" min="0" max="10" step="1" value="3" style="width:100%; accent-color:var(--pri)">
+  <div class="row" style="margin-top:14px"><button id="soak"><span class="bi">⏱</span> Mulai Perendaman</button></div>
+  <div class="bar"><div id="pb"></div></div>
+  <p class="msg" id="m3"></p>
+  <button id="obs" class="off"><span class="bi">🔬</span> Amati di Mikroskop</button>
+ </div>
+</section>
+
+<!-- ================= S4 ================= -->
+<section class="scr" id="s4">
+ <div class="card pos-rel">
+  <h2 data-ico="🔭">Observasi Mikroskop</h2>
+  <div class="micro">
+   <div class="mwrap">
+     <svg id="mic" viewBox="0 0 360 360" role="img" aria-label="Tampilan mikroskop"></svg>
+     <div class="micro-legend" id="micro-legend">
+       <span class="lg"><i class="sw-dinding"></i>Dinding sel</span>
+       <span class="lg"><i class="sw-membran"></i>Membran sel</span>
+       <span class="lg"><i class="sw-vakuola"></i>Vakuola</span>
+     </div>
+   </div>
+   <div class="info">
+    <p>Larutan: <b id="iL"></b> &middot; Waktu: <b id="iT"></b> menit</p>
+    <p>Jenis larutan: <b id="iK"></b></p>
+    <p>Kondisi sel: <span id="iS" class="tag"></span></p>
+    <p>Arah pergerakan air: <span id="iArrow" class="arrow-ind"></span></p>
+    <p id="iE" style="font-size:.93rem; color:var(--mut)"></p>
+    <div class="row" style="margin-top:12px">
+     <button class="sec" id="m100">Perbesaran 100×</button>
+     <button class="sec" id="m400">Perbesaran 400×</button>
+    </div>
+    <div class="ref" style="margin-top:14px">
+      <img id="obs-ref-img" alt="Referensi sel">
+      <div id="obs-ref-txt"></div>
+    </div>
+   </div>
+  </div>
+  <p class="msg" id="m4"></p>
+  <div class="row">
+   <button id="rec"><span class="bi">📝</span> Catat Data</button>
+   <button class="sec" id="depl" style="display:none"><span class="bi">💧</span> Bilas dengan akuades</button>
+   <button class="sec" id="again"><span class="bi">🔄</span> Coba larutan lain</button>
+   <button id="n4" class="off">Lanjut ke Analisis <span class="bi">→</span></button>
+  </div>
+  <p><small class="s">Data tercatat: <b id="cnt">0</b> — perlu minimal 3 larutan berbeda untuk membuka analisis.</small></p>
+  <img data-img="microReal" alt="" class="deco">
+ </div>
+</section>
+
+<!-- ================= S5 ================= -->
+<section class="scr" id="s5">
+ <div class="card">
+  <h2 data-ico="📊">Analisis Data</h2>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Larutan</th><th>Waktu</th><th>Jenis</th><th>Kondisi sel</th><th>% sel plasmolisis</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div id="chart" style="margin-top:18px"></div>
+ </div>
+ <div class="card" id="qs"></div>
+ <button id="n5" class="off">Lanjut ke Kesimpulan <span class="bi">→</span></button>
+</section>
+
+<!-- ================= S6 ================= -->
+<section class="scr" id="s6">
+ <div class="card">
+  <div class="hero-row">
+    <img data-img="plantCell" alt="Sel tumbuhan" style="max-width:110px">
+    <div class="txt">
+      <h2 data-ico="✅" style="margin-bottom:.4em">Kesimpulan</h2>
+      <p id="sum" style="margin:0"></p>
+    </div>
+  </div>
+  <p style="margin-top:16px"><b>Pilih pernyataan kesimpulan yang paling tepat:</b></p>
+  <div id="conc"></div>
+  <p class="fb" id="cfb"></p>
+  <p style="margin-top:16px; padding:14px 16px; background:linear-gradient(135deg,#e9f6ee,#d8eee1); border-radius:12px; border-left:4px solid var(--pri); box-shadow:inset 0 1px 0 rgba(255,255,255,.7)">
+    <b>Refleksi:</b> Jika kamu menaikkan konsentrasi larutan, bagaimana arah pergerakan air dan apa akibatnya pada sel?
+  </p>
+  <div class="row" style="margin-top:16px">
+   <button id="fin"><span class="bi">✓</span> Selesai</button>
+   <button class="sec" id="rep"><span class="bi">🔄</span> Ulangi / Ganti Spesimen</button>
+   <button class="sec" id="dl"><span class="bi">⬇</span> Unduh Ringkasan</button>
+  </div>
+  <p class="msg ok" id="m6"></p>
+ </div>
+</section>
+
+</main>
+
+<footer>Virtual Lab Biologi SMA · Kelompok 6 · SMAN 1 Tanjung Morawa</footer>
+
+<script>
+/* ============================================================
+   CONFIG GAMBAR
+   ============================================================ */
+const IMG = {
+  glassware:'glassware.jpg', microIcon:'icon.png',
+  microReal:'real.png', onionCell:'microscope.png', plantCell:'plant.jpg',
+  potato:'kentang.png'
+};
+document.querySelectorAll('[data-img]').forEach(el=>{
+  el.src = IMG[el.dataset.img] || '';
+  el.onerror = ()=>{ el.style.opacity = .2; el.title = 'Gambar belum ditemukan: ' + el.src; };
+});
+
+/* ============================================================
+   DATA SPESIMEN
+   ============================================================ */
+const SPECIMENS = {
+  onion: {
+    name:'Bawang Merah',
+    headerSub:'Sel Epidermis Bawang Merah',
+    title:'Pengaruh Konsentrasi Larutan Sukrosa terhadap Kondisi Sel Epidermis Bawang Merah',
+    question:'Bagaimana pengaruh konsentrasi larutan gula (sukrosa) terhadap kondisi sel epidermis bawang merah, dan mengapa air bergerak dengan arah tertentu?',
+    refImg:'onionCell',
+    refText:'<b>Gambaran hasil pengamatan:</b> sel epidermis bawang merah di bawah mikroskop. Vakuola berwarna ungu (antosianin), dinding sel tampak jelas seperti jaring.',
+    obsRefText:'<b>Referensi:</b> beginilah sel bawang merah sesungguhnya di bawah mikroskop cahaya.',
+    subject:'bawang merah',
+    turgidNote:'',
+    deplasmolisisNote:'sel kembali normal'
+  },
+  potato: {
+    name:'Kentang',
+    headerSub:'Sel Parenkim Umbi Kentang',
+    title:'Pengaruh Konsentrasi Larutan Sukrosa terhadap Kondisi Sel Parenkim Umbi Kentang',
+    question:'Bagaimana pengaruh konsentrasi larutan gula (sukrosa) terhadap kondisi sel parenkim umbi kentang, dan mengapa air bergerak dengan arah tertentu?',
+    refImg:'potato',
+    refText:'<b>Gambaran hasil pengamatan:</b> sel parenkim umbi kentang di bawah mikroskop. Vakuola berisi butir amilum (pati) berwarna krem-kekuningan, dinding sel tampak jelas dan selnya lebih membulat.',
+    obsRefText:'<b>Referensi:</b> beginilah sel parenkim kentang sesungguhnya di bawah mikroskop cahaya.',
+    subject:'kentang',
+    turgidNote:' — kentang terasa renyah/kaku.',
+    deplasmolisisNote:'sel kentang kembali renyah'
+  }
+};
+
+/* ============================================================
+   EFEK INTERAKTIF
+   ============================================================ */
+document.addEventListener('pointerdown', e=>{
+  const b = e.target.closest('button');
+  if(!b || b.disabled || b.classList.contains('off')) return;
+  const r = b.getBoundingClientRect();
+  const s = document.createElement('span');
+  s.className = 'ripple';
+  s.style.left = (e.clientX - r.left) + 'px';
+  s.style.top  = (e.clientY - r.top)  + 'px';
+  b.appendChild(s);
+  setTimeout(()=>s.remove(), 650);
+});
+function burst(x,y){
+  const w = document.createElement('div');
+  w.className = 'burst';
+  w.style.left = x+'px'; w.style.top = y+'px';
+  document.body.appendChild(w);
+  for(let i=0;i<22;i++){
+    const p = document.createElement('i');
+    const a = Math.random()*Math.PI*2, d = 40 + Math.random()*70;
+    p.style.setProperty('--dx', Math.cos(a)*d+'px');
+    p.style.setProperty('--dy', Math.sin(a)*d+'px');
+    p.style.background = `hsl(${Math.random()*360},85%,62%)`;
+    w.appendChild(p);
+  }
+  setTimeout(()=>w.remove(), 850);
+}
+function confetti(){
+  const w = document.createElement('div');
+  w.className = 'confetti-wrap';
+  document.body.appendChild(w);
+  for(let i=0;i<70;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.background = `hsl(${Math.random()*360},85%,62%)`;
+    p.style.animationDelay = (Math.random()*0.6) + 's';
+    p.style.animationDuration = (2 + Math.random()*1.6) + 's';
+    w.appendChild(p);
+  }
+  setTimeout(()=>w.remove(), 4200);
+}
+document.addEventListener('click', e=>{
+  const opt = e.target.closest('.opt');
+  if(opt && !opt.disabled){
+    const r = opt.getBoundingClientRect();
+    burst(r.left + r.width/2, r.top + r.height/2);
+  }
+}, true);
+
+/* ============================================================
+   LOGIKA APLIKASI
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const SOL=[0,.2,.4,.6,.8];
+const fm=c=>String(c).replace('.',',')+' M';
+const kind=c=>c<.4?'Hipotonik':c==.4?'Isotonik':'Hipertonik';
+const ORDER=[['objek','Kaca objek'],['preparat','Preparat epidermis'],['penutup','Kaca penutup'],['pipet','Pipet tetes']];
+const TOOL_ICON = {objek:'🔲', preparat:'🧫', penutup:'🔳', pipet:'💧'};
+let S;
+function reset(keepSpecimen=false){
+  const saved = (typeof S!=='undefined' && keepSpecimen) ? S.specimen : null;
+  S = {scr:1,placed:[],sol:null,dropped:false,soaked:false,time:3,cur:null,mag:400,data:[],depl:false,ans:{},first:{},conc:null,specimen:saved};
+}
+reset();
+
+function show(n){
+  S.scr=n;
+  document.querySelectorAll('.scr').forEach((e,i)=>e.classList.toggle('on',i+1==n));
+  $('#steps').innerHTML=[1,2,3,4,5,6].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('');
+  window.scrollTo(0,0);
+  if(n===1) renderS1();
+}
+function say(id,t,ok){const e=$(id);e.textContent=t;e.className='msg'+(ok?' ok':'')}
+function enable(b,on){b.classList.toggle('off',!on);b.setAttribute('aria-disabled',!on)}
+
+/* ============================================================
+   SPECIMEN SELECTION
+   ============================================================ */
+function renderS1(){
+  const spec = S.specimen;
+  const orient = $('#orient');
+  if(spec){
+    const data = SPECIMENS[spec];
+    document.querySelectorAll('.spec-card').forEach(c=>c.classList.toggle('sel', c.dataset.spec===spec));
+    $('#orient-title').textContent = data.title;
+    $('#orient-q').textContent = data.question;
+    $('#ref-img').src = IMG[data.refImg];
+    $('#ref-txt').innerHTML = data.refText;
+    $('#obs-ref-img').src = IMG[data.refImg];
+    $('#obs-ref-txt').innerHTML = data.obsRefText;
+    $('#hdr-sub').textContent = data.headerSub;
+    orient.style.display = '';
+    const hint = $('#spec-hint');
+    hint.textContent = `Spesimen terpilih: ${data.name}. Klik "Mulai" di bawah, atau ganti pilihan di atas.`;
+    hint.classList.add('ok');
+  } else {
+    document.querySelectorAll('.spec-card').forEach(c=>c.classList.remove('sel'));
+    orient.style.display = 'none';
+    const hint = $('#spec-hint');
+    hint.textContent = 'Pilih salah satu untuk melanjutkan.';
+    hint.classList.remove('ok');
+    $('#hdr-sub').textContent = 'Pilih spesimen untuk memulai';
+  }
+}
+document.querySelectorAll('.spec-card').forEach(card=>{
+  card.onclick = ()=>{
+    S.specimen = card.dataset.spec;
+    renderS1();
+    setTimeout(()=>$('#orient').scrollIntoView({behavior:'smooth', block:'start'}), 60);
+  };
+});
+
+/* ---- SVG cell (species-aware) ---- */
+function cell(x,y,w,h,mode,species){
+  const potato = species==='potato';
+  const k={turgid:3,normal:9,plasmolisis:Math.min(w,h)*.3}[mode];
+  const kv=mode=='plasmolisis'?k+6:k+9;
+  const rx = potato ? Math.round(w*.18) : 4;
+
+  const wallFill  = potato ? (mode=='plasmolisis'?'#f0e2c2':'#fbf3dc') : (mode=='plasmolisis'?'#cfe8ff':'#f6fbe9');
+  const wallStroke= potato ? '#8d6e3a' : '#2e7d32';
+  const memFill   = potato ? (mode=='plasmolisis'?'#fbf0d8':'#fef9ec') : '#fde3ee';
+  const memStroke = potato ? '#a06b2a' : '#c2185b';
+  const vacFill   = potato ? '#e8d29e' : '#a2479c';
+  const vacOp     = potato ? '.72' : '.65';
+
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${wallFill}" stroke="${wallStroke}" stroke-width="${w>90?5:3}"/>`;
+  s+=`<rect x="${x+k}" y="${y+k}" width="${w-2*k}" height="${h-2*k}" rx="${w*.14}" fill="${memFill}" stroke="${memStroke}" stroke-width="${w>90?3:2}"/>`;
+  s+=`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${(w-2*kv)/2}" ry="${(h-2*kv)/2}" fill="${vacFill}" opacity="${vacOp}"/>`;
+
+  // butir amilum untuk kentang
+  if(potato){
+    const rvx=(w-2*kv)/2, rvy=(h-2*kv)/2;
+    const gr=(w>90?8:4) * (mode=='turgid'?1:0.72);
+    const n = w>90 ? 4 : 3;
+    for(let i=0;i<n;i++){
+      const ang=(i/n)*Math.PI*2+0.3, dist=0.22;
+      const px=Math.cos(ang)*rvx*dist, py=Math.sin(ang)*rvy*dist;
+      s+=`<ellipse cx="${x+w/2+px}" cy="${y+h/2+py}" rx="${gr}" ry="${gr*.72}" fill="#fffbe8" stroke="#c9a96b" stroke-width=".9" opacity=".95"/>`;
+    }
+  }
+  return s;
+}
+function arrows(x,w,y1,y2,dir){
+ const a=dir=='in'?[y1,y1+22,y2,y2-22]:[y1+22,y1,y2-22,y2];
+ return [x+w/3,x+2*w/3].map(cx=>`<line x1="${cx}" y1="${a[0]}" x2="${cx}" y2="${a[1]}" stroke="#4fc3f7" stroke-width="4" marker-end="url(#ar)"/><line x1="${cx}" y1="${a[2]}" x2="${cx}" y2="${a[3]}" stroke="#4fc3f7" stroke-width="4" marker-end="url(#ar)"/>`).join('')}
+
+function calc(c,t,spec){
+  const sp = SPECIMENS[spec] || SPECIMENS.onion;
+  const subj = sp.subject;
+  if(c<.4) return {
+    state:'turgid', pct:0, dir:'in',
+    ex:`Air masuk ke sel ${subj} (osmosis ke arah larutan sel yang lebih pekat). Membran menekan dinding sel, sel turgid${sp.turgidNote||'.'}`
+  };
+  if(c==.4) return {
+    state:'normal', pct:5, dir:null,
+    ex:'Isotonik: tidak ada perpindahan air netto, sel tampak normal.'
+  };
+  if(t<3) return {
+    state:'normal', pct:0, dir:null, short:true,
+    ex:'Waktu terlalu singkat, sel belum berubah. Tambah waktu perendaman minimal 3 menit.'
+  };
+  return {
+    state:'plasmolisis', pct:c==.6?60:90, dir:'out',
+    ex:`Air keluar dari sel ${subj} menuju larutan yang lebih pekat. Membran menjauh dari dinding sel (plasmolisis) dan vakuola mengecil${spec==='potato'?' — kentang menjadi lembek/tidak renyah.':'.'}`
+  };
+}
+
+function micro(){
+ const c=S.cur, m=S.mag, sp=S.specimen||'onion';
+ let g='<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0L6,3L0,6z" fill="#4fc3f7"/></marker><clipPath id="cp"><circle cx="180" cy="180" r="176"/></clipPath></defs><g clip-path="url(#cp)"><rect width="360" height="360" fill="#fdfcf7"/>';
+
+ if(m==400){
+   [30,132,234].forEach(x=>{g+=cell(x,110,96,140,c.state,sp)});
+   if(c.dir)g+=arrows(30,300,70,290,c.dir);
+ }else{
+   const n=Math.round(c.pct/100*12);
+   for(let i=0;i<12;i++){
+     const mode=c.state=='turgid'?'turgid':(i<n?'plasmolisis':'normal');
+     g+=cell(26+(i%4)*80,50+Math.floor(i/4)*86,74,80,mode,sp);
+   }
+   if(c.dir)g+=arrows(30,300,70,290,c.dir);
+ }
+ $('#mic').innerHTML=g+'</g><circle cx="180" cy="180" r="176" fill="none" stroke="#111" stroke-width="8"/>';
+
+ // legend colour adapt to specimen
+ $('#micro-legend').classList.toggle('potato', sp==='potato');
+
+ $('#m100').style.opacity=m==100?1:.55;$('#m400').style.opacity=m==400?1:.55;
+ $('#iL').textContent=fm(c.c);$('#iT').textContent=c.t;$('#iK').textContent=kind(c.c);
+ const t=$('#iS');
+ t.textContent=c.state=='plasmolisis'?'Plasmolisis':c.state=='turgid'?'Turgid':'Normal';
+ t.className='tag '+c.state;
+
+ const ar=$('#iArrow');
+ if(c.dir==='in'){ ar.textContent='⬇ MASUK ke sel'; ar.className='arrow-ind in'; }
+ else if(c.dir==='out'){ ar.textContent='⬆ KELUAR dari sel'; ar.className='arrow-ind out'; }
+ else { ar.textContent='— tidak ada perpindahan netto'; ar.className='arrow-ind none'; }
+
+ $('#iE').textContent=c.ex+(m==100?' (100×: '+c.pct+'% sel plasmolisis)':'');
+ $('#depl').style.display=c.state=='plasmolisis'?'':'none';
+}
+
+/* ---- S1 -> S2 ---- */
+$('#go').onclick=()=>{ if(S.specimen) show(2); };
+
+/* ---- S2 drag & drop ---- */
+function drawTools(){
+ $('#tools').innerHTML=ORDER.map(([id,l])=>
+   `<div class="tool ${S.placed.includes(id)?'done':''}" data-id="${id}" tabindex="0" role="button"><span class="ico">${TOOL_ICON[id]}</span>${l}</div>`
+ ).join('');
+ document.querySelectorAll('.tool').forEach(el=>bindDrag(el,el.dataset.id));
+ $('#zone').innerHTML=S.placed.map(id=>`<div class="chip">✓ ${ORDER.find(o=>o[0]==id)[1]}</div>`).join('')||'<small class="s">Letakkan alat di sini</small>';
+ enable($('#n2'),S.placed.length==4)}
+function tryPlace(id){
+ if(S.placed.includes(id))return;
+ const nxt=ORDER[S.placed.length];
+ if(id==nxt[0]){
+   S.placed.push(id);drawTools();
+   say('#m2',S.placed.length==4?'Semua alat terpasang. Tekan Lanjut.':'Benar. Berikutnya: '+ORDER[S.placed.length][1]+'.',true);
+   if(S.placed.length==4) setTimeout(()=>confetti(), 200);
+ } else {
+   const hint = nxt[0]==='preparat' ? 'Letakkan preparat di atas kaca objek.' : 'Letakkan "'+nxt[1]+'" terlebih dahulu.';
+   say('#m2', hint);
+ }
+}
+function bindDrag(el,id){
+ el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tryPlace(id)}};
+ el.addEventListener('pointerdown',e=>{
+  e.preventDefault();const sx=e.clientX,sy=e.clientY;let g=null,moved=false;
+  const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){moved=true;g=el.cloneNode(true);g.classList.add('ghost');document.body.appendChild(g)}
+   if(g){g.style.left=ev.clientX-50+'px';g.style.top=ev.clientY-22+'px'}};
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(g)g.remove();
+   if(!moved)return tryPlace(id);
+   const t=document.elementFromPoint(ev.clientX,ev.clientY);
+   if(t&&t.closest('#zone'))tryPlace(id);
+   else {
+     const msg = id==='preparat' ? 'Letakkan preparat di atas kaca objek.' : 'Letakkan alat di area kerja.';
+     say('#m2', msg);
+   }};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
+$('#n2').onclick=()=>{if(S.placed.length<4)return;resetS3();show(3)};
+
+/* ---- S3 prosedur ---- */
+function resetS3(){
+ S.sol=null;S.dropped=false;S.soaked=false;
+ $('#pb').style.width=0;$('#dropst').textContent='';say('#m3','');enable($('#obs'),false);
+ $('#dropAnim').classList.remove('show');
+ $('#bots').innerHTML=SOL.map(c=>`<button class="bot" data-c="${c}">${fm(c)}<small>${c==0?'akuades':kind(c).toLowerCase()}</small></button>`).join('');
+ document.querySelectorAll('.bot').forEach(b=>b.onclick=()=>{
+   if(S.soaked)return say('#m3','Perendaman selesai. Tekan "Amati di Mikroskop" atau mulai ulang dari layar observasi.');
+   S.sol=+b.dataset.c;S.dropped=false;
+   $('#dropst').textContent='';
+   document.querySelectorAll('.bot').forEach(x=>x.classList.toggle('sel',x==b));
+   say('#m3','Larutan '+fm(S.sol)+' dipilih. Teteskan dengan pipet.',true)
+ });
+}
+$('#tm').oninput=e=>{S.time=+e.target.value;$('#tv').textContent=S.time};
+$('#pip').onclick=()=>{
+ if(S.sol===null)return say('#m3','Pasang preparat dan pilih larutan terlebih dahulu.');
+ S.dropped=true;
+ $('#dropst').textContent='Larutan '+fm(S.sol)+' menetes ke preparat';
+ const d=$('#dropAnim'); d.classList.remove('show'); void d.offsetWidth; d.classList.add('show');
+ say('#m3','Atur waktu lalu tekan "Mulai Perendaman".',true);
+};
+$('#soak').onclick=()=>{
+ if(S.sol===null||S.time<1)return say('#m3','Pilih larutan dan atur waktu.');
+ if(!S.dropped)return say('#m3','Pasang preparat dan pilih larutan terlebih dahulu.');
+ if(S.soaked)return;
+ const b=$('#soak');b.disabled=true;let p=0;
+ say('#m3','Perendaman berjalan ('+S.time+' menit simulasi)...',true);
+ const iv=setInterval(()=>{
+   p+=5;$('#pb').style.width=p+'%';
+   if(p>=100){
+     clearInterval(iv);b.disabled=false;S.soaked=true;
+     S.cur=Object.assign({c:S.sol,t:S.time},calc(S.sol,S.time,S.specimen));
+     S.mag=400;enable($('#obs'),true);
+     say('#m3','Perendaman selesai. Amati sel di mikroskop.',true);
+   }
+ },60)
+};
+$('#obs').onclick=()=>{
+ if(!S.soaked)return;
+ say('#m4','');micro();upd4();show(4);
+ if(S.cur.short) say('#m4','Waktu terlalu singkat, sel belum berubah. Tambah waktu perendaman.');
+};
+
+/* ---- S4 observasi ---- */
+function upd4(){
+ const n=new Set(S.data.map(d=>d.c)).size;
+ $('#cnt').textContent=S.data.length+' ('+n+' larutan berbeda)';
+ enable($('#n4'),n>=3);
+}
+$('#m100').onclick=()=>{S.mag=100;micro()};
+$('#m400').onclick=()=>{S.mag=400;micro()};
+$('#rec').onclick=()=>{
+ const c=S.cur;
+ if(S.data.some(d=>d.c==c.c&&d.t==c.t))return say('#m4','Data larutan '+fm(c.c)+' waktu '+c.t+' menit sudah tercatat.');
+ S.data.push({c:c.c,t:c.t,state:c.state,pct:c.pct});upd4();
+ say('#m4','Data tercatat di tabel.',true);
+};
+$('#depl').onclick=()=>{
+ S.depl=true;
+ const isPotato = S.specimen==='potato';
+ S.cur=Object.assign({},S.cur,{state:'normal',dir:'in',pct:0,short:false,
+   ex: isPotato
+     ? 'Deplasmolisis: sel kentang dipindah ke akuades (hipotonik). Air masuk kembali ke sel sehingga membran menempel lagi pada dinding sel dan kentang kembali renyah.'
+     : 'Deplasmolisis: sel dipindah ke akuades (hipotonik). Air masuk kembali ke sel sehingga membran menempel lagi pada dinding sel dan sel kembali normal.'});
+ micro();
+ say('#m4','Deplasmolisis berhasil: '+SPECIMENS[S.specimen].deplasmolisisNote+'.',true);
+};
+$('#again').onclick=()=>{resetS3();show(3)};
+$('#n4').onclick=()=>{
+ if(new Set(S.data.map(d=>d.c)).size<3)return say('#m4','Lakukan pengamatan pada minimal 3 larutan.');
+ drawS5();show(5);
+ setTimeout(()=>confetti(), 250);
+};
+
+/* ---- S5 analisis ---- */
+const Q=[
+ {q:'Apa yang berubah pada sel saat direndam larutan 0,8 M dan mengapa?',
+  o:['Sel menjadi turgid karena air masuk ke sel',
+     'Membran menjauh dari dinding sel (plasmolisis) karena air keluar menuju larutan yang lebih pekat',
+     'Sel tidak berubah karena larutan isotonik',
+     'Dinding sel pecah karena air masuk berlebihan'],
+  a:1,
+  ok:'Tepat. Larutan 0,8 M bersifat hipertonik; air keluar sel secara osmosis sehingga terjadi plasmolisis.',
+  no:'Belum tepat. Lihat kembali arah panah air pada larutan 0,8 M. Ke mana air bergerak, ke dalam atau ke luar sel?'},
+ {q:'Apa perbedaan kondisi sel pada larutan 0 M dan 0,4 M?',
+  o:['0 M: sel turgid (air masuk); 0,4 M: sel normal (isotonik, tidak ada perpindahan air netto)',
+     '0 M: plasmolisis; 0,4 M: turgid',
+     'Keduanya turgid',
+     '0 M: sel normal; 0,4 M: sel plasmolisis'],
+  a:0,
+  ok:'Tepat. Akuades hipotonik sehingga air masuk, sedangkan 0,4 M isotonik sehingga air seimbang.',
+  no:'Belum tepat. Bandingkan baris data 0 M dan 0,4 M di tabel. Larutan mana yang konsentrasinya sama dengan isi sel?'},
+ {q:'Apa kesimpulan percobaan, dan bagaimana agar sel yang plasmolisis kembali normal?',
+  o:['Makin pekat larutan, makin banyak sel plasmolisis; pindahkan sel ke larutan hipotonik (akuades) untuk deplasmolisis',
+     'Makin pekat larutan, makin sedikit sel plasmolisis; tambahkan gula',
+     'Konsentrasi tidak berpengaruh; tunggu saja',
+     'Makin pekat larutan, makin turgid sel; pindahkan ke larutan hipertonik'],
+  a:0,
+  ok:'Tepat. Grafik persentase plasmolisis naik dengan konsentrasi, dan deplasmolisis terjadi di larutan hipotonik.',
+  no:'Belum tepat. Perhatikan grafik persentase plasmolisis dan arah air saat sel dibilas akuades.'}];
+
+function drawS5(){
+ $('#tb').innerHTML=S.data.map(d=>`<tr><td>${fm(d.c)}</td><td>${d.t} menit</td><td>${kind(d.c)}</td><td>${d.state}</td><td>${d.pct}%</td></tr>`).join('');
+ let ch='<svg viewBox="0 0 340 200" width="100%" style="max-width:480px" role="img" aria-label="Grafik persentase sel plasmolisis terhadap konsentrasi">';
+ ch+='<line x1="40" y1="150" x2="330" y2="150" stroke="#7a6b4a" stroke-width="1.5"/><line x1="40" y1="10" x2="40" y2="150" stroke="#7a6b4a" stroke-width="1.5"/>';
+ [0,50,100].forEach(v=>ch+=`<text x="4" y="${154-v*1.4}" font-size="10" fill="#5c7069">${v}%</text>`);
+ SOL.forEach((c,i)=>{
+   const r=S.data.filter(d=>d.c==c),x=55+i*55;
+   ch+=`<text x="${x}" y="168" font-size="11" fill="#1a2e2a" font-weight="600">${fm(c)}</text>`;
+   if(r.length){const p=Math.max(...r.map(d=>d.pct));
+     ch+=`<rect x="${x}" y="${150-p*1.4}" width="34" height="${p*1.4}" fill="url(#gradBar)" rx="4"><animate attributeName="height" from="0" to="${p*1.4}" dur=".7s" fill="freeze"/><animate attributeName="y" from="150" to="${150-p*1.4}" dur=".7s" fill="freeze"/></rect><text x="${x+2}" y="${146-p*1.4}" font-size="10" fill="#1a2e2a" font-weight="700">${p}%</text>`}
+   else ch+=`<text x="${x}" y="140" font-size="9" fill="#888">belum</text>`;
+ });
+ ch+=`<defs><linearGradient id="gradBar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9634a"/><stop offset="1" stop-color="#b3402a"/></linearGradient></defs>`;
+ ch+=`<text x="180" y="192" font-size="10" text-anchor="middle" fill="#5c7069">konsentrasi sukrosa</text></svg>`;
+ $('#chart').innerHTML='<b>Persentase sel plasmolisis vs konsentrasi</b>'+ch;
+ drawQ();
+}
+function drawQ(){
+ $('#qs').innerHTML='<h2 data-ico="❓">Pertanyaan Analisis</h2>'+Q.map((q,i)=>
+   `<div class="q"><b>${i+1}. ${q.q}</b>${q.o.map((t,j)=>
+     `<button class="opt ${S.ans[i]===j?(j==q.a?'good':'bad'):''}" data-q="${i}" data-j="${j}" ${S.ans[i]===q.a?'disabled':''}>${t}</button>`
+   ).join('')}<div class="fb" id="f${i}">${S.ans[i]===undefined?'':S.ans[i]==q.a?'✓ '+q.ok:'✗ '+q.no}</div></div>`
+ ).join('');
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.q,j=+b.dataset.j;
+   if(S.first[i]===undefined)S.first[i]=j==Q[i].a;
+   S.ans[i]=j;drawQ();
+ });
+ enable($('#n5'),Q.every((q,i)=>S.ans[i]===q.a));
+}
+$('#n5').onclick=()=>{
+ if($('#n5').classList.contains('off'))return;
+ drawS6();show(6);
+};
+
+/* ---- S6 kesimpulan ---- */
+const CONC=[
+ ['Semakin pekat larutan gula, semakin banyak sel plasmolisis karena air keluar sel (osmosis); plasmolisis dapat dibalik dengan larutan hipotonik.',1],
+ ['Semakin pekat larutan gula, semakin turgid sel karena air masuk ke sel.',0],
+ ['Konsentrasi larutan tidak memengaruhi kondisi sel.',0]
+];
+function score(){return Object.values(S.first).filter(Boolean).length}
+function summary(){
+ const n=new Set(S.data.map(d=>d.c)).size;
+ const sp = SPECIMENS[S.specimen];
+ return `Spesimen: ${sp.name}. Kamu mencatat ${S.data.length} data dari ${n} larutan berbeda. Skor evaluasi (benar pada percobaan pertama): ${score()} dari 3. Deplasmolisis ${S.depl?'sudah':'belum'} dicoba.`;
+}
+function drawS6(){
+ $('#sum').textContent=summary();
+ $('#cfb').textContent='';$('#m6').textContent='';
+ $('#conc').innerHTML=CONC.map((c,i)=>`<button class="opt" data-i="${i}">${c[0]}</button>`).join('');
+ document.querySelectorAll('#conc .opt').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.i;
+   S.conc=CONC[i][1]?i:null;
+   b.classList.add(CONC[i][1]?'good':'bad');
+   $('#cfb').textContent=CONC[i][1]?'✓ Kesimpulan tepat dan sesuai data grafik.':'✗ Belum tepat. Cocokkan dengan grafik persentase plasmolisis dan arah panah air.';
+ });
+}
+$('#fin').onclick=()=>{
+ if(S.conc===null)return say('#m6','Pilih pernyataan kesimpulan yang tepat dahulu.');
+ $('#m6').className='msg ok';
+ $('#m6').textContent='Praktikum selesai. '+summary();
+ confetti();
+};
+$('#rep').onclick=()=>{
+ reset(true); // keep specimen
+ drawTools(); say('#m2','');
+ show(1); // back to specimen picker with current selection preserved
+};
+$('#dl').onclick=()=>{
+ let t='RINGKASAN VIRTUAL LAB OSMOSIS DAN PLASMOLISIS\n';
+ t+='Spesimen: '+SPECIMENS[S.specimen].name+'\n\n';
+ t+=S.data.map(d=>`${fm(d.c)} | ${d.t} menit | ${kind(d.c)} | ${d.state} | ${d.pct}%`).join('\n');
+ t+='\n\n'+summary();
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+ a.download='ringkasan_lab_osmosis.txt';a.click();
+};
+
+drawTools();show(1);
+</script>
+</body>
+</html>
